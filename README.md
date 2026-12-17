@@ -1,0 +1,13 @@
+# Daily Show ticket checker
+
+Read-only watcher of the public 1iota event feed for The Daily Show audience tickets.
+Runs every 5 minutes on GitHub Actions (GitHub may start runs some minutes late).
+
+- `data/transitions.csv`: every status change of every Daily Show date, with the window it
+  happened in (New York and Amsterdam time). Used to learn when closed dates reopen.
+- `data/latest.json`: current status per date.
+- Alerts (target date only): a GitHub issue, plus a WhatsApp message via CallMeBot when the
+  repo secrets `CALLMEBOT_PHONE` and `CALLMEBOT_APIKEY` are set.
+- Test the WhatsApp link: Actions → check → Run workflow → tick "Send a WhatsApp test message only".
+
+It never writes to 1iota and holds no account data.
