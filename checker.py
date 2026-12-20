@@ -99,7 +99,7 @@ def signal(text):
     for attempt in (1, 2):
         try:
             with urllib.request.urlopen(url, timeout=30) as r:
-                body = r.read(300).decode("utf-8", "replace")
+                body = r.read(20000).decode("utf-8", "replace")
             ok = r.status == 200 and "message sent" in body.lower()
             print(f"Signal attempt {attempt}: HTTP {r.status} ok={ok}")
             if ok:
