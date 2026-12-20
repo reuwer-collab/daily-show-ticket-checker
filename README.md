@@ -6,8 +6,9 @@ Runs every 5 minutes on GitHub Actions (GitHub may start runs some minutes late)
 - `data/transitions.csv`: every status change of every Daily Show date, with the window it
   happened in (New York and Amsterdam time). Used to learn when closed dates reopen.
 - `data/latest.json`: current status per date.
-- Alerts (target date only): a GitHub issue, plus a WhatsApp message via CallMeBot when the
-  repo secrets `CALLMEBOT_PHONE` and `CALLMEBOT_APIKEY` are set.
-- Test the WhatsApp link: Actions → check → Run workflow → tick "Send a WhatsApp test message only".
+- Alerts (target date only): a GitHub issue, plus a Signal message via CallMeBot when the repo
+  secrets `SIGNAL_ID` and `SIGNAL_APIKEY` are set (and WhatsApp when `CALLMEBOT_PHONE` and
+  `CALLMEBOT_APIKEY` are set).
+- Test the alert: Actions → check → Run workflow → tick "Send a test alert only".
 
 It never writes to 1iota and holds no account data.

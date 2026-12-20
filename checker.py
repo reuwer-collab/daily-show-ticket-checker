@@ -10,7 +10,7 @@ derives a status per Daily Show date and compares it with the previous run
   time dates come back online.
 * For the target date only (Mon 25 Jan 2027, event 98197) a change to open or
   waitlist_open (or a cancellation) triggers an alert: a GitHub issue plus a
-  WhatsApp message via CallMeBot, if the secrets are set.
+  Signal and/or WhatsApp message via CallMeBot, if the secrets are set.
 
 Usage: python3 checker.py [--test-alert]
 """
@@ -89,6 +89,26 @@ def whatsapp(text):
     return False
 
 
+def signal(text):
+    rid, key = os.environ.get("SIGNAL_ID"), os.environ.get("SIGNAL_APIKEY")
+    if not rid or not key:
+        print("Signal skipped: SIGNAL_ID / SIGNAL_APIKEY not set")
+        return False
+    url = "https://signal.callmebot.com/signal/send.php?" + urllib.parse.urlencode(
+        {"phone": rid, "apikey": key, "text": text})
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                body = r.read(300).decode("utf-8", "replace")
+            ok = r.status == 200 and "message sent" in body.lower()
+            print(f"Signal attempt {attempt}: HTTP {r.status} ok={ok}")
+            if ok:
+                return True
+        except Exception as e:  # noqa: BLE001
+            print(f"Signal attempt {attempt} failed: {type(e).__name__}")
+    return False
+
+
 def issue(title, body):
     if not os.environ.get("GITHUB_ACTIONS"):
         print("Issue skipped (not in Actions):", title)
@@ -98,6 +118,7 @@ def issue(title, body):
 
 def alert(line, details):
     issue(line[:120], details)
+    signal(line)
     whatsapp(line)
 
 
@@ -106,8 +127,9 @@ def main():
     now_s = now.isoformat()
 
     if "--test-alert" in sys.argv:
-        ok = whatsapp(f"Daily Show checker test {fmt(now_s, AMS)} Amsterdam: WhatsApp alerts work. {SHOW_URL}")
-        sys.exit(0 if ok else 1)
+        msg = f"Daily Show checker test {fmt(now_s, AMS)} Amsterdam: alerts work. {SHOW_URL}"
+        ok = [signal(msg), whatsapp(msg)]
+        sys.exit(0 if any(ok) else 1)
 
     req = urllib.request.Request(FEED, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:

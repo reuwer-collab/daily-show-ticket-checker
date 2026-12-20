@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       test_alert:
-        description: "Send a WhatsApp test message only"
+        description: "Send a test alert only (Signal/WhatsApp)"
         type: boolean
         default: false
 permissions:
@@ -30,6 +30,8 @@ jobs:
         env:
           CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          SIGNAL_ID: ${{ secrets.SIGNAL_ID }}
+          SIGNAL_APIKEY: ${{ secrets.SIGNAL_APIKEY }}
         run: python3 checker.py --test-alert
       - name: Check feed
         if: ${{ !inputs.test_alert }}
@@ -37,6 +39,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          SIGNAL_ID: ${{ secrets.SIGNAL_ID }}
+          SIGNAL_APIKEY: ${{ secrets.SIGNAL_APIKEY }}
         run: python3 checker.py
       - uses: actions/cache/save@v4
         if: ${{ !inputs.test_alert }}
