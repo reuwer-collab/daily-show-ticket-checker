@@ -157,8 +157,8 @@ def main():
         day = ev.get("localStartDay") if ev else TARGET_LABEL
         if old and old["status"] != st:
             rows.append((eid, day, old["status"], st, old["checked_utc"], now_s))
-            if eid == TARGET_ID and st in ALERT_STATUSES and f"{st}@{now_s[:10]}" not in alerted:
-                alerted.append(f"{st}@{now_s[:10]}")
+            if eid == TARGET_ID and st in ALERT_STATUSES and f"{st}@{now_s[:13]}" not in alerted:
+                alerted.append(f"{st}@{now_s[:13]}")
                 if st == "not_listed":
                     line = f"Daily Show 25 Jan: date gone from 1iota feed (was {old['status']}) - check {SHOW_URL}"
                 else:

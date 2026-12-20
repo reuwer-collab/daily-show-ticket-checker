@@ -1,4 +1,6 @@
 name: check
+# Each run checks the feed once a minute for about 50 minutes. The 5-minute cron plus the
+# concurrency group keeps one run queued, so the next run starts as soon as this one ends.
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -17,7 +19,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 58
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -33,7 +35,7 @@ jobs:
           SIGNAL_ID: ${{ secrets.SIGNAL_ID }}
           SIGNAL_APIKEY: ${{ secrets.SIGNAL_APIKEY }}
         run: python3 checker.py --test-alert
-      - name: Check feed
+      - name: Check feed every minute
         if: ${{ !inputs.test_alert }}
         env:
           GH_TOKEN: ${{ github.token }}
@@ -41,17 +43,22 @@ jobs:
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
           SIGNAL_ID: ${{ secrets.SIGNAL_ID }}
           SIGNAL_APIKEY: ${{ secrets.SIGNAL_APIKEY }}
-        run: python3 checker.py
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          end=$((SECONDS + 50*60))
+          while :; do
+            python3 checker.py || echo "check failed, retrying next minute"
+            git add data
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Status change $(date -u +%FT%TZ)"
+              git pull -q --rebase && git push -q || echo "push failed, will retry with the next change"
+            fi
+            [ $SECONDS -ge $end ] && break
+            sleep 60
+          done
       - uses: actions/cache/save@v4
-        if: ${{ !inputs.test_alert }}
+        if: ${{ always() && !inputs.test_alert }}
         with:
           path: state.json
           key: state-${{ github.run_id }}
-      - name: Commit changes
-        if: ${{ !inputs.test_alert }}
-        run: |
-          git add data
-          if git diff --cached --quiet; then echo "no change"; exit 0; fi
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Status change $(date -u +%FT%TZ)"
-          git pull --rebase && git push
