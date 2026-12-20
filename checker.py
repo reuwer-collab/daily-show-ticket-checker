@@ -9,7 +9,8 @@ derives a status per Daily Show date and compares it with the previous run
   the window it happened in (previous check -> this check), to learn at what
   time dates come back online.
 * For the target date only (Mon 25 Jan 2027, event 98197) a change to open or
-  waitlist_open (or a cancellation) triggers an alert: a GitHub issue plus a
+  waitlist_open (or a cancellation) triggers an alert. A daily heartbeat goes to Signal after 11:00 Amsterdam.
+  Alert: a GitHub issue plus a
   Signal and/or WhatsApp message via CallMeBot, if the secrets are set.
 
 Usage: python3 checker.py [--test-alert]
@@ -166,6 +167,16 @@ def main():
                 alert(line, f"{line}\n\nChanged between {fmt(old['checked_utc'], AMS)} and {fmt(now_s, AMS)} Amsterdam "
                             f"({fmt(old['checked_utc'], NY)} - {fmt(now_s, NY)} New York).")
         dates[str(eid)] = {"day": day, "status": st, "checked_utc": now_s}
+
+    # Daily heartbeat: one Signal message after 11:00 Amsterdam time, so Bas knows the checker runs.
+    local = now.astimezone(AMS)
+    today = local.date().isoformat()
+    if local.hour >= 11 and state.get("heartbeat_date") != today:
+        st = dates[str(TARGET_ID)]["status"].replace("_", " ")
+        n_open = sum(1 for k, v in dates.items() if v["status"] == "open" and k != str(TARGET_ID))
+        if local.hour >= 12 or signal(f"Daily Show checker OK {local:%a %d %b %H:%M}: 25 Jan {st}; "
+                                      f"{n_open} other dates open. Checking every minute."):
+            state["heartbeat_date"] = today
 
     state["last_run_utc"] = now_s
     save(STATE, state)

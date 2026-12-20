@@ -9,6 +9,7 @@ Checks once a minute: each GitHub Actions run loops for about 50 minutes and the
 - Alerts (target date only): a GitHub issue, plus a Signal message via CallMeBot when the repo
   secrets `SIGNAL_ID` and `SIGNAL_APIKEY` are set (and WhatsApp when `CALLMEBOT_PHONE` and
   `CALLMEBOT_APIKEY` are set).
+- Daily heartbeat: one Signal message after 11:00 Amsterdam time with the 25 Jan status.
 - Test the alert: Actions → check → Run workflow → tick "Send a test alert only".
 
 It never writes to 1iota and holds no account data.
