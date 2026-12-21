@@ -21,3 +21,4 @@ event_id,day,from,to,window_start_utc,window_end_utc,window_new_york,window_amst
 98185,"Thu, Jan 07",registration_closed,open,2026-12-21T19:04:36+00:00,2026-12-21T19:05:38+00:00,Mon 21 Dec 14:04 - Mon 21 Dec 14:05,Mon 21 Dec 20:04 - Mon 21 Dec 20:05
 98188,"Thu, Jan 14",registration_closed,open,2026-12-21T19:05:38+00:00,2026-12-21T19:06:40+00:00,Mon 21 Dec 14:05 - Mon 21 Dec 14:06,Mon 21 Dec 20:05 - Mon 21 Dec 20:06
 98184,"Wed, Jan 06",open,registration_closed,2026-12-21T19:48:44+00:00,2026-12-21T19:49:45+00:00,Mon 21 Dec 14:48 - Mon 21 Dec 14:49,Mon 21 Dec 20:48 - Mon 21 Dec 20:49
+98188,"Thu, Jan 14",open,registration_closed,2026-12-21T19:54:54+00:00,2026-12-21T19:55:55+00:00,Mon 21 Dec 14:54 - Mon 21 Dec 14:55,Mon 21 Dec 20:54 - Mon 21 Dec 20:55
