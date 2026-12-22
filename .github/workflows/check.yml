@@ -10,11 +10,15 @@ on:
         description: "Send a test alert only (Signal/WhatsApp)"
         type: boolean
         default: false
+      test_repeat:
+        description: "Test the repeating alert (3 Signal messages, 2 minutes apart)"
+        type: boolean
+        default: false
 permissions:
   contents: write
   issues: write
 concurrency:
-  group: check
+  group: ${{ (inputs.test_alert || inputs.test_repeat) && 'check-test' || 'check' }}
   cancel-in-progress: false
 jobs:
   check:
@@ -35,8 +39,15 @@ jobs:
           SIGNAL_ID: ${{ secrets.SIGNAL_ID }}
           SIGNAL_APIKEY: ${{ secrets.SIGNAL_APIKEY }}
         run: python3 checker.py --test-alert
+      - name: Test repeating alert
+        if: ${{ inputs.test_repeat }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNAL_ID: ${{ secrets.SIGNAL_ID }}
+          SIGNAL_APIKEY: ${{ secrets.SIGNAL_APIKEY }}
+        run: python3 checker.py --test-repeat
       - name: Check feed every minute
-        if: ${{ !inputs.test_alert }}
+        if: ${{ !inputs.test_alert && !inputs.test_repeat }}
         env:
           GH_TOKEN: ${{ github.token }}
           CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
@@ -58,7 +69,7 @@ jobs:
             sleep 60
           done
       - uses: actions/cache/save@v4
-        if: ${{ always() && !inputs.test_alert }}
+        if: ${{ always() && !inputs.test_alert && !inputs.test_repeat }}
         with:
           path: state.json
           key: state-${{ github.run_id }}
