@@ -15,7 +15,7 @@ derives a status per Daily Show date and compares it with the previous run
 * After an open / waitlist_open alert the Signal message repeats every 2 minutes
   (also if the date closes again) until the GitHub issue of that alert is closed.
 
-Usage: python3 checker.py [--test-alert | --test-repeat]
+Usage: python3 checker.py [--test-alert | --test-repeat | --mac-alert]
 """
 import csv
 import json
@@ -197,6 +197,11 @@ def main():
         sys.exit(0 if any(ok) else 1)
     if "--test-repeat" in sys.argv:
         test_repeat()
+    if "--mac-alert" in sys.argv:
+        # started by a separate check that saw the target date open; works without this checker's state
+        ok = signal(f"Daily Show 25 Jan registration open (seen by the Mac check, sent {fmt(now_s, AMS)} Amsterdam) "
+                    f"- request now: {SHOW_URL}")
+        sys.exit(0 if ok else 1)
 
     state = load(STATE, {"dates": {}})
     dates = state.setdefault("dates", {})

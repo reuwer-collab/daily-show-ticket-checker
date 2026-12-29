@@ -1,6 +1,7 @@
 name: check
-# Each run checks the feed once a minute for about 50 minutes. The 5-minute cron plus the
-# concurrency group keeps one run queued, so the next run starts as soon as this one ends.
+# Each run checks the feed once a minute for about 50 minutes and then starts the next run itself
+# (last step). The cron is only a backup: GitHub can leave hours between scheduled runs.
+# The concurrency group makes sure only one checker runs at a time.
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -14,11 +15,20 @@ on:
         description: "Test the repeating alert (3 Signal messages, 2 minutes apart)"
         type: boolean
         default: false
+      mac_alert:
+        description: "Signal message: another check saw 25 Jan open"
+        type: boolean
+        default: false
+      minutes:
+        description: "How long this run checks (short value to test that the next run starts)"
+        type: string
+        default: "50"
 permissions:
+  actions: write
   contents: write
   issues: write
 concurrency:
-  group: ${{ (inputs.test_alert || inputs.test_repeat) && 'check-test' || 'check' }}
+  group: ${{ (inputs.test_alert || inputs.test_repeat || inputs.mac_alert) && 'check-test' || 'check' }}
   cancel-in-progress: false
 jobs:
   check:
@@ -46,9 +56,16 @@ jobs:
           SIGNAL_ID: ${{ secrets.SIGNAL_ID }}
           SIGNAL_APIKEY: ${{ secrets.SIGNAL_APIKEY }}
         run: python3 checker.py --test-repeat
-      - name: Check feed every minute
-        if: ${{ !inputs.test_alert && !inputs.test_repeat }}
+      - name: Alert from another check
+        if: ${{ inputs.mac_alert }}
         env:
+          SIGNAL_ID: ${{ secrets.SIGNAL_ID }}
+          SIGNAL_APIKEY: ${{ secrets.SIGNAL_APIKEY }}
+        run: python3 checker.py --mac-alert
+      - name: Check feed every minute
+        if: ${{ !inputs.test_alert && !inputs.test_repeat && !inputs.mac_alert }}
+        env:
+          MINUTES: ${{ inputs.minutes }}
           GH_TOKEN: ${{ github.token }}
           CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
           CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
@@ -57,7 +74,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          end=$((SECONDS + 50*60))
+          end=$((SECONDS + ${MINUTES:-50}*60))
           while :; do
             python3 checker.py || echo "check failed, retrying next minute"
             git add data
@@ -69,7 +86,22 @@ jobs:
             sleep 60
           done
       - uses: actions/cache/save@v4
-        if: ${{ always() && !inputs.test_alert && !inputs.test_repeat }}
+        if: ${{ always() && !inputs.test_alert && !inputs.test_repeat && !inputs.mac_alert }}
         with:
           path: state.json
           key: state-${{ github.run_id }}
+      - name: Start the next run
+        if: ${{ !cancelled() && !inputs.test_alert && !inputs.test_repeat && !inputs.mac_alert }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          # stop after the taping: Mon 25 Jan 2027 17:15 New York = 22:15 UTC
+          [ "$(date -u +%s)" -ge "$(date -u -d '2027-01-25 22:15' +%s)" ] && exit 0
+          # after a failure wait first, so a broken run cannot restart in a tight loop
+          [ "$JOB_STATUS" = "failure" ] && sleep 300
+          for i in 1 2 3; do
+            gh workflow run check.yml --repo "$GITHUB_REPOSITORY" --ref main && exit 0
+            sleep 20
+          done
+          exit 1

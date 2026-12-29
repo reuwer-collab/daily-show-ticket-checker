@@ -1,7 +1,7 @@
 # Daily Show ticket checker
 
 Read-only watcher of the public 1iota event feed for The Daily Show audience tickets.
-Checks once a minute: each GitHub Actions run loops for about 50 minutes and the next run is queued behind it.
+Checks once a minute: each GitHub Actions run loops for about 50 minutes and then starts the next run itself, until the taping. The cron is only a backup.
 
 - `data/transitions.csv`: every status change of every Daily Show date, with the window it
   happened in (New York and Amsterdam time). Used to learn when closed dates reopen.
