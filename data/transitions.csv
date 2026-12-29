@@ -96,3 +96,4 @@ event_id,day,from,to,window_start_utc,window_end_utc,window_new_york,window_amst
 98187,"Wed, Jan 13",open,registration_closed,2026-12-29T14:07:44+00:00,2026-12-29T14:08:46+00:00,Tue 29 Dec 09:07 - Tue 29 Dec 09:08,Tue 29 Dec 15:07 - Tue 29 Dec 15:08
 98183,"Tue, Jan 05",registration_closed,open,2026-12-29T14:14:52+00:00,2026-12-29T14:15:53+00:00,Tue 29 Dec 09:14 - Tue 29 Dec 09:15,Tue 29 Dec 15:14 - Tue 29 Dec 15:15
 98183,"Tue, Jan 05",open,registration_closed,2026-12-29T18:25:27+00:00,2026-12-29T18:26:28+00:00,Tue 29 Dec 13:25 - Tue 29 Dec 13:26,Tue 29 Dec 19:25 - Tue 29 Dec 19:26
+98183,"Tue, Jan 05",registration_closed,open,2026-12-29T18:44:16+00:00,2026-12-29T18:45:18+00:00,Tue 29 Dec 13:44 - Tue 29 Dec 13:45,Tue 29 Dec 19:44 - Tue 29 Dec 19:45
